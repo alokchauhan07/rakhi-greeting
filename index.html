@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>रक्षाबंधन शुभकामनाएं</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: url('https://i.imgur.com/your-rakhi-bg.jpg') no-repeat center center fixed;
+      background-size: cover;
+      overflow: hidden;
+      color: #fff;
+      text-align: center;
+    }
+    h1 {
+      margin-top: 20vh;
+      font-size: 2.5em;
+      text-shadow: 2px 2px 4px #000;
+    }
+    #countdown {
+      font-size: 1.8em;
+      margin: 20px 0;
+    }
+    #shareBtn {
+      padding: 10px 20px;
+      font-size: 1.2em;
+      background-color: #ff69b4;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 2px 2px 5px #000;
+    }
+    #shareBtn:hover {
+      background-color: #ff1493;
+    }
+    .firework {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      animation: explode 1s ease-out forwards;
+    }
+    @keyframes explode {
+      0% { transform: scale(1); opacity: 1; }
+      100% { transform: scale(5); opacity: 0; }
+    }
+    #clickCount {
+      display: none;
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(0,0,0,0.6);
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1 id="greeting"></h1>
+  <div id="countdown"></div>
+  <button id="shareBtn">अपना नाम डालकर शेयर करें</button>
+  <div id="clickCount"></div>
+
+  <audio id="music" autoplay loop>
+    <source src="https://cdn.pixabay.com/audio/2023/05/14/audio_sample.mp3" type="audio/mpeg">
+    आपका ब्राउज़र ऑडियो सपोर्ट नहीं करता।
+  </audio>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const name = params.get('name') || 'आप';
+    const isAdmin = params.get('admin') === 'true';
+    let clicks = localStorage.getItem('rakhi_clicks') || 0;
+
+    document.getElementById('greeting').textContent = `${name} की तरफ से आपको और आपके परिवार को रक्षाबंधन की ढेर सारी शुभकामनाएं! 🎉`;
+
+    function updateCountdown() {
+      const festivalDate = new Date("2025-08-09T00:00:00");
+      const now = new Date();
+      const diff = festivalDate - now;
+
+      if (diff <= 0) {
+        document.getElementById("countdown").textContent = "🎊 रक्षाबंधन आ गया! 🎊";
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diff / 1000 / 60) % 60);
+      const seconds = Math.floor((diff / 1000) % 60);
+
+      document.getElementById("countdown").textContent = 
+        `रक्षाबंधन में बाकी: ${days} दिन ${hours} घंटे ${minutes} मिनट ${seconds} सेकंड`;
+    }
+    setInterval(updateCountdown, 1000);
+
+    // Share button functionality
+    document.getElementById("shareBtn").onclick = () => {
+      const newName = prompt("अपना नाम डालें:");
+      if (newName) {
+        const url = `${window.location.origin}${window.location.pathname}?name=${encodeURIComponent(newName)}`;
+        navigator.clipboard.writeText(url);
+        alert(`लिंक कॉपी हो गया! WhatsApp पर भेजें:\n${url}`);
+        clicks++;
+        localStorage.setItem('rakhi_clicks', clicks);
+        if (isAdmin) updateClicks();
+      }
+    };
+
+    function updateClicks() {
+      const el = document.getElementById("clickCount");
+      el.textContent = `Total Clicks: ${clicks}`;
+      if (isAdmin) el.style.display = 'block';
+    }
+    if (isAdmin) updateClicks();
+
+    // Fireworks colors (pink, violet, yellow)
+    setInterval(() => {
+      const fw = document.createElement('div');
+      fw.className = 'firework';
+      const colors = ['#ff69b4', '#ee82ee', '#ffff66'];
+      fw.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+      fw.style.left = Math.random() * window.innerWidth + 'px';
+      fw.style.top = Math.random() * window.innerHeight + 'px';
+      document.body.appendChild(fw);
+      setTimeout(() => fw.remove(), 1000);
+    }, 300);
+  </script>
+</body>
+</html>
